@@ -6,6 +6,18 @@ follows [Semantic Versioning 2.0](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+Promotes 0.11.0rc1 unchanged; see the release-candidate entry below for the change. Cloud ran `==0.11.0rc1` in an isolated environment built on its production release: one English conversation from a single owner, with a topic shift, went through add, flush, boundary-triggered extraction and the asynchronous steps after them, the user profile included, with no error logged. The engine does not set `source_id` yet, so that run covers only the path without ids, where nothing changes; recording and cleaning up sources has been exercised by this package's tests, not yet by a host.
+
+## [0.11.0rc1] - 2026-12-03
+
+### Added
+
+- `ProfileExtractor.aextract_from_episodes`: when an Episode carries the extra field `source_id`, every item and pending entry records the ids of the Episodes it came from in `source_ids` (the narratives holding its quote; the whole batch with the item checks off). Updates, merges and dropped duplicates join their sources to the item's, at most the newest 32, and `source_ids_incomplete` marks an item that may also come from Episodes it does not list. The model is shown nothing new: the messages are byte for byte those of a call without ids, and without ids nothing changes.
+- `drop_deleted_sources(profile, deleted)`: takes deleted Episodes out of a stored profile without a model call. Items that came only from deleted Episodes are removed, items that lost some are kept and marked `source_ids_lost`, pending entries naming a deleted Episode are dropped; items without sources are reported, not touched. Returns a `SourceCleanup`.
+- `infer_sources(profile, episodes, tz=UTC)`: fills in sources, marked `source_ids_inferred`, for items stored before the host passed ids, from the dates their grounding names and their `observed_at` day.
+
 ## [0.10.1] - 2026-11-20
 
 Promotes 0.10.1rc1 unchanged; see the release-candidate entry below for the change. In cloud's dev acceptance, 19 conversations run twice end to end, it named the expected language for 17 every time. The two misses: an English conversation carrying a whole Chinese address line, named Chinese; and a Chinese request around a pasted English email, named English, which 0.10.0 named Chinese. On 190 scored production conversations it differs from 0.10.0 on 3: it fixes an English conversation naming a Chinese company and a Persian one (now English), and names one Chinese conversation dense with English technical terms English.
@@ -427,7 +439,9 @@ The first release candidate of 0.9.0, and the first release since the 0.8.0 rele
 - `ProfileExtractor` signature changed from separate `memcell` + `cluster_episodes` parameters to a single `memcells: Sequence[MemCell]` list, matching the other extractor contracts.
 - `Episode`, `Foresight`, `AtomicFact`, `Profile` schemas dropped `parent_id` / `parent_type` fields and the `id` field; schemas now carry only the minimal required fields plus `ConfigDict(extra="allow")`.
 
-[Unreleased]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.10.1...HEAD
+[Unreleased]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.11.0...HEAD
+[0.11.0]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.11.0rc1...everalgo-user-memory/v0.11.0
+[0.11.0rc1]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.10.1...everalgo-user-memory/v0.11.0rc1
 [0.10.1]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.10.1rc1...everalgo-user-memory/v0.10.1
 [0.10.1rc1]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.10.0...everalgo-user-memory/v0.10.1rc1
 [0.10.0]: https://github.com/EverMind-AI/EverAlgo/compare/everalgo-user-memory/v0.10.0rc1...everalgo-user-memory/v0.10.0
